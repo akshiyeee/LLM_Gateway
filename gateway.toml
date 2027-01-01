@@ -1,0 +1,32 @@
+[gateway]
+timeout_seconds = 30
+route_threshold_chars = 600   # "auto" sends prompts longer than this to "smart"
+cache_ttl_seconds = 300
+cache_max_entries = 500
+breaker_failures = 3          # failures in a row before a target is paused
+breaker_cooldown_seconds = 30
+
+[providers.groq]
+base_url = "https://api.groq.com/openai/v1"
+api_key_env = "GROQ_API_KEY"
+
+[providers.nvidia]
+base_url = "https://integrate.api.nvidia.com/v1"
+api_key_env = "NVIDIA_API_KEY"
+
+[providers.mistral]
+base_url = "https://api.mistral.ai/v1"
+api_key_env = "MISTRAL_API_KEY"
+
+# Each route is an ordered list: the first target is the primary, the rest are fallbacks.
+[routes]
+fast = [
+  { provider = "groq", model = "openai/gpt-oss-20b" },
+  { provider = "nvidia", model = "openai/gpt-oss-20b" },
+  { provider = "mistral", model = "mistral-small-latest" },
+]
+smart = [
+  { provider = "groq", model = "openai/gpt-oss-120b" },
+  { provider = "nvidia", model = "openai/gpt-oss-120b" },
+  { provider = "mistral", model = "mistral-large-latest" },
+]
